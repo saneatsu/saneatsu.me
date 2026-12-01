@@ -10,7 +10,13 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useImperativeHandle, useRef } from "react";
-import { DayPicker, type DayPickerProps } from "react-day-picker";
+import {
+	type CustomComponents,
+	DayPicker,
+	type DayPickerProps,
+	useDayPicker,
+} from "react-day-picker";
+
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button/button";
 import { Input } from "@/shared/ui/input/input";
@@ -248,16 +254,51 @@ function genYears(yearRange = 50) {
 
 // ---------- utils end ----------
 
-function Calendar({
-	className,
-	classNames,
-	showOutsideDays = true,
-	yearRange = 50,
-	...props
-}: DayPickerProps & { yearRange?: number }) {
-	const MONTHS = React.useMemo(() => {
+/**
+ * 年Selectで選択できる年の範囲（今年から前後何年か）
+ *
+ * @description
+ * MonthCaption は DayPicker から calendarMonth しか受け取れないため、
+ * Calendar の yearRange を Context 経由で渡している。
+ */
+const YearRangeContext = React.createContext(50);
+
+/**
+ * DayPicker 内部で使われる矢印アイコン
+ */
+function CalendarChevron({
+	orientation,
+}: React.ComponentProps<CustomComponents["Chevron"]>) {
+	return orientation === "left" ? (
+		<ChevronLeft className="h-4 w-4" />
+	) : (
+		<ChevronRight className="h-4 w-4" />
+	);
+}
+
+/**
+ * 月ヘッダー（前月ボタン・年Select・月Select・次月ボタン）
+ *
+ * @description
+ * Calendar の描画関数内で定義するとレンダリングごとに別コンポーネント扱いになり再マウントされるため、
+ * モジュールトップレベルで定義している。
+ * 再マウントされなくなった分、年・月の Select は defaultValue ではなく value で表示月に追従させる。
+ *
+ * 1. Context から年範囲、DayPicker の props から locale と onMonthChange を取得する
+ * 2. 年範囲の下限・上限の月かどうかを判定し、前後ボタンの無効状態を決める
+ * 3. ボタン・Select の操作で onMonthChange に新しい月を渡す
+ */
+function CalendarMonthCaption({
+	calendarMonth,
+}: React.ComponentProps<CustomComponents["MonthCaption"]>) {
+	// 1. 年範囲・locale・onMonthChange を取得
+	const yearRange = React.useContext(YearRangeContext);
+	const { dayPickerProps } = useDayPicker();
+	const { locale: dayPickerLocale, onMonthChange } = dayPickerProps;
+
+	const months = React.useMemo(() => {
 		let locale: Pick<Locale, "options" | "localize" | "formatLong"> = ja;
-		const { options, localize, formatLong } = props.locale || {};
+		const { options, localize, formatLong } = dayPickerLocale || {};
 		if (options && localize && formatLong) {
 			locale = {
 				options,
@@ -266,158 +307,164 @@ function Calendar({
 			};
 		}
 		return genMonths(locale);
-	}, [props.locale]);
+	}, [dayPickerLocale]);
 
-	const YEARS = React.useMemo(() => genYears(yearRange), [yearRange]);
+	const years = React.useMemo(() => genYears(yearRange), [yearRange]);
 
+	// 2. 年範囲の制約を計算
+	const today = new Date();
+	const startDate = new Date(today.getFullYear() - yearRange, 0, 1);
+	const endDate = new Date(today.getFullYear() + yearRange, 11, 31);
+
+	const isLeftDisabled =
+		calendarMonth.date.getMonth() === startDate.getMonth() &&
+		calendarMonth.date.getFullYear() === startDate.getFullYear();
+
+	const isRightDisabled =
+		calendarMonth.date.getMonth() === endDate.getMonth() &&
+		calendarMonth.date.getFullYear() === endDate.getFullYear();
+
+	// 3. 操作に応じて onMonthChange を呼ぶ
 	return (
-		<DayPicker
-			showOutsideDays={showOutsideDays}
-			weekStartsOn={1}
-			className={cn("p-3", className)}
-			classNames={{
-				months:
-					"flex flex-col sm:flex-row space-y-4  sm:space-y-0 justify-center",
-				month: "flex flex-col items-center space-y-4",
-				month_caption: "flex justify-center pt-1 relative items-center",
-				caption_label: "text-sm font-medium",
-				nav: "space-x-1 flex items-center ",
-				button_previous: "hidden",
-				button_next: "hidden",
-				month_grid: "w-full border-collapse space-y-1",
-				weekdays: cn("flex", props.showWeekNumber && "justify-end"),
-				weekday:
-					"text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]",
-				week: "flex w-full mt-2",
-				day: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 rounded-1",
-				day_button: cn(
-					buttonVariants({ variant: "ghost" }),
-					"h-9 w-9 p-0 font-normal aria-selected:opacity-100 rounded-l-md rounded-r-md cursor-pointer"
-				),
-				range_end: "day-range-end",
-				selected:
-					"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-l-md rounded-r-md",
-				today: "bg-accent text-accent-foreground rounded-md",
-				outside:
-					"day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
-				disabled: "text-muted-foreground opacity-50",
-				range_middle:
-					"aria-selected:bg-accent aria-selected:text-accent-foreground",
-				hidden: "invisible",
-				...classNames,
-			}}
-			components={{
-				Chevron: ({ ...props }) =>
-					props.orientation === "left" ? (
-						<ChevronLeft className="h-4 w-4" />
-					) : (
-						<ChevronRight className="h-4 w-4" />
+		<div className="flex items-center gap-2">
+			{/* 左矢印ボタン */}
+			<Button
+				variant="outline"
+				className={cn(
+					"h-9 w-9 bg-transparent p-0 opacity-50 hover:opacity-100 cursor-pointer",
+					isLeftDisabled && "pointer-events-none"
+				)}
+				disabled={isLeftDisabled}
+				onClick={() => {
+					const newDate = new Date(calendarMonth.date);
+					newDate.setMonth(newDate.getMonth() - 1);
+					onMonthChange?.(newDate);
+				}}
+			>
+				<ChevronLeft className="h-4 w-4" />
+			</Button>
+
+			{/* 年Select */}
+			<Select
+				value={calendarMonth.date.getFullYear().toString()}
+				onValueChange={(value) => {
+					const newDate = new Date(calendarMonth.date);
+					newDate.setFullYear(Number.parseInt(value, 10));
+					onMonthChange?.(newDate);
+				}}
+			>
+				<SelectTrigger className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 cursor-pointer">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					{years.map((year) => (
+						<SelectItem
+							key={year.value}
+							value={year.value.toString()}
+							className="cursor-pointer"
+						>
+							{year.label}
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+
+			{/* 月Select */}
+			<Select
+				value={calendarMonth.date.getMonth().toString()}
+				onValueChange={(value) => {
+					const newDate = new Date(calendarMonth.date);
+					newDate.setMonth(Number.parseInt(value, 10));
+					onMonthChange?.(newDate);
+				}}
+			>
+				<SelectTrigger className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 cursor-pointer">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					{months.map((month) => (
+						<SelectItem
+							key={month.value}
+							value={month.value.toString()}
+							className="cursor-pointer"
+						>
+							{month.label}
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+
+			{/* 右矢印ボタン */}
+			<Button
+				variant="outline"
+				className={cn(
+					"h-9 w-9 bg-transparent p-0 opacity-50 hover:opacity-100 cursor-pointer",
+					isRightDisabled && "pointer-events-none"
+				)}
+				disabled={isRightDisabled}
+				onClick={() => {
+					const newDate = new Date(calendarMonth.date);
+					newDate.setMonth(newDate.getMonth() + 1);
+					onMonthChange?.(newDate);
+				}}
+			>
+				<ChevronRight className="h-4 w-4" />
+			</Button>
+		</div>
+	);
+}
+
+function Calendar({
+	className,
+	classNames,
+	showOutsideDays = true,
+	yearRange = 50,
+	...props
+}: DayPickerProps & { yearRange?: number }) {
+	return (
+		<YearRangeContext.Provider value={yearRange}>
+			<DayPicker
+				showOutsideDays={showOutsideDays}
+				weekStartsOn={1}
+				className={cn("p-3", className)}
+				classNames={{
+					months:
+						"flex flex-col sm:flex-row space-y-4  sm:space-y-0 justify-center",
+					month: "flex flex-col items-center space-y-4",
+					month_caption: "flex justify-center pt-1 relative items-center",
+					caption_label: "text-sm font-medium",
+					nav: "space-x-1 flex items-center ",
+					button_previous: "hidden",
+					button_next: "hidden",
+					month_grid: "w-full border-collapse space-y-1",
+					weekdays: cn("flex", props.showWeekNumber && "justify-end"),
+					weekday:
+						"text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]",
+					week: "flex w-full mt-2",
+					day: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 rounded-1",
+					day_button: cn(
+						buttonVariants({ variant: "ghost" }),
+						"h-9 w-9 p-0 font-normal aria-selected:opacity-100 rounded-l-md rounded-r-md cursor-pointer"
 					),
-				MonthCaption: ({ calendarMonth }) => {
-					// 年範囲の制約を計算
-					const today = new Date();
-					const startDate = new Date(today.getFullYear() - yearRange, 0, 1);
-					const endDate = new Date(today.getFullYear() + yearRange, 11, 31);
-
-					const isLeftDisabled =
-						calendarMonth.date.getMonth() === startDate.getMonth() &&
-						calendarMonth.date.getFullYear() === startDate.getFullYear();
-
-					const isRightDisabled =
-						calendarMonth.date.getMonth() === endDate.getMonth() &&
-						calendarMonth.date.getFullYear() === endDate.getFullYear();
-
-					return (
-						<div className="flex items-center gap-2">
-							{/* 左矢印ボタン */}
-							<Button
-								variant="outline"
-								className={cn(
-									"h-9 w-9 bg-transparent p-0 opacity-50 hover:opacity-100 cursor-pointer",
-									isLeftDisabled && "pointer-events-none"
-								)}
-								disabled={isLeftDisabled}
-								onClick={() => {
-									const newDate = new Date(calendarMonth.date);
-									newDate.setMonth(newDate.getMonth() - 1);
-									props.onMonthChange?.(newDate);
-								}}
-							>
-								<ChevronLeft className="h-4 w-4" />
-							</Button>
-
-							{/* 年Select */}
-							<Select
-								defaultValue={calendarMonth.date.getFullYear().toString()}
-								onValueChange={(value) => {
-									const newDate = new Date(calendarMonth.date);
-									newDate.setFullYear(Number.parseInt(value, 10));
-									props.onMonthChange?.(newDate);
-								}}
-							>
-								<SelectTrigger className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 cursor-pointer">
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									{YEARS.map((year) => (
-										<SelectItem
-											key={year.value}
-											value={year.value.toString()}
-											className="cursor-pointer"
-										>
-											{year.label}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-
-							{/* 月Select */}
-							<Select
-								defaultValue={calendarMonth.date.getMonth().toString()}
-								onValueChange={(value) => {
-									const newDate = new Date(calendarMonth.date);
-									newDate.setMonth(Number.parseInt(value, 10));
-									props.onMonthChange?.(newDate);
-								}}
-							>
-								<SelectTrigger className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 cursor-pointer">
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									{MONTHS.map((month) => (
-										<SelectItem
-											key={month.value}
-											value={month.value.toString()}
-											className="cursor-pointer"
-										>
-											{month.label}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-
-							{/* 右矢印ボタン */}
-							<Button
-								variant="outline"
-								className={cn(
-									"h-9 w-9 bg-transparent p-0 opacity-50 hover:opacity-100 cursor-pointer",
-									isRightDisabled && "pointer-events-none"
-								)}
-								disabled={isRightDisabled}
-								onClick={() => {
-									const newDate = new Date(calendarMonth.date);
-									newDate.setMonth(newDate.getMonth() + 1);
-									props.onMonthChange?.(newDate);
-								}}
-							>
-								<ChevronRight className="h-4 w-4" />
-							</Button>
-						</div>
-					);
-				},
-			}}
-			{...props}
-		/>
+					range_end: "day-range-end",
+					selected:
+						"bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-l-md rounded-r-md",
+					today: "bg-accent text-accent-foreground rounded-md",
+					outside:
+						"day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
+					disabled: "text-muted-foreground opacity-50",
+					range_middle:
+						"aria-selected:bg-accent aria-selected:text-accent-foreground",
+					hidden: "invisible",
+					...classNames,
+				}}
+				components={{
+					Chevron: CalendarChevron,
+					MonthCaption: CalendarMonthCaption,
+				}}
+				{...props}
+			/>
+		</YearRangeContext.Provider>
 	);
 }
 Calendar.displayName = "Calendar";

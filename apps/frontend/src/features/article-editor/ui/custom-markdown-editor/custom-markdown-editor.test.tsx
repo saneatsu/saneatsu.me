@@ -36,6 +36,32 @@ function renderWithIntl(ui: React.ReactElement) {
 	);
 }
 
+/**
+ * value を内部 state で管理する CustomMarkdownEditor
+ *
+ * @description
+ * タグ検知は入力のたびに value が更新されることが前提なので、
+ * 実際の利用時と同じく制御コンポーネントとして描画する。
+ * テストケース内で定義するとレンダリングごとに再マウントされるため、トップレベルで定義している。
+ */
+function ControlledEditor({
+	setValue,
+	onTagDetection,
+}: Pick<
+	React.ComponentProps<typeof CustomMarkdownEditor>,
+	"setValue" | "onTagDetection"
+>) {
+	const [value, setLocalValue] = React.useState("");
+	return (
+		<CustomMarkdownEditor
+			value={value}
+			onChange={setLocalValue}
+			setValue={setValue}
+			onTagDetection={onTagDetection}
+		/>
+	);
+}
+
 describe("Unit Test", () => {
 	describe("CustomMarkdownEditor", () => {
 		it("should render editor and preview", () => {
@@ -1642,19 +1668,12 @@ describe("Unit Test", () => {
 			const mockSetValue = vi.fn();
 			const mockOnTagDetection = vi.fn();
 
-			function TestComponent() {
-				const [value, setValue] = React.useState("");
-				return (
-					<CustomMarkdownEditor
-						value={value}
-						onChange={setValue}
-						setValue={mockSetValue}
-						onTagDetection={mockOnTagDetection}
-					/>
-				);
-			}
-
-			renderWithIntl(<TestComponent />);
+			renderWithIntl(
+				<ControlledEditor
+					setValue={mockSetValue}
+					onTagDetection={mockOnTagDetection}
+				/>
+			);
 
 			const textarea = screen.getByRole("textbox", {
 				name: /markdown editor/i,
@@ -1763,19 +1782,12 @@ describe("Unit Test", () => {
 			const mockSetValue = vi.fn();
 			const mockOnTagDetection = vi.fn();
 
-			function TestComponent() {
-				const [value, setValue] = React.useState("");
-				return (
-					<CustomMarkdownEditor
-						value={value}
-						onChange={setValue}
-						setValue={mockSetValue}
-						onTagDetection={mockOnTagDetection}
-					/>
-				);
-			}
-
-			renderWithIntl(<TestComponent />);
+			renderWithIntl(
+				<ControlledEditor
+					setValue={mockSetValue}
+					onTagDetection={mockOnTagDetection}
+				/>
+			);
 
 			const textarea = screen.getByRole("textbox", {
 				name: /markdown editor/i,
