@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import {
+	type CustomComponents,
 	type DayButton,
 	DayPicker,
 	getDefaultClassNames,
@@ -138,50 +139,79 @@ function Calendar({
 				...classNames,
 			}}
 			components={{
-				Root: ({ className, rootRef, ...props }) => {
-					return (
-						<div
-							data-slot="calendar"
-							ref={rootRef}
-							className={cn(className)}
-							{...props}
-						/>
-					);
-				},
-				Chevron: ({ className, orientation, ...props }) => {
-					if (orientation === "left") {
-						return (
-							<ChevronLeftIcon className={cn("size-4", className)} {...props} />
-						);
-					}
-
-					if (orientation === "right") {
-						return (
-							<ChevronRightIcon
-								className={cn("size-4", className)}
-								{...props}
-							/>
-						);
-					}
-
-					return (
-						<ChevronDownIcon className={cn("size-4", className)} {...props} />
-					);
-				},
+				Root: CalendarRoot,
+				Chevron: CalendarChevron,
 				DayButton: CalendarDayButton,
-				WeekNumber: ({ children, ...props }) => {
-					return (
-						<td {...props}>
-							<div className="flex size-[--cell-size] items-center justify-center text-center">
-								{children}
-							</div>
-						</td>
-					);
-				},
+				WeekNumber: CalendarWeekNumber,
 				...components,
 			}}
 			{...props}
 		/>
+	);
+}
+
+/**
+ * カレンダーのルート要素
+ *
+ * @description
+ * Calendar の描画関数内で定義するとレンダリングごとに別コンポーネント扱いになり、
+ * 配下がアンマウント・再マウントされてしまうため、モジュールトップレベルで定義している。
+ */
+function CalendarRoot({
+	className,
+	rootRef,
+	...props
+}: React.ComponentProps<CustomComponents["Root"]>) {
+	return (
+		<div
+			data-slot="calendar"
+			ref={rootRef}
+			className={cn(className)}
+			{...props}
+		/>
+	);
+}
+
+/**
+ * カレンダーの前月・次月・ドロップダウン用の矢印アイコン
+ *
+ * @description
+ * 1. orientation が "left" なら左矢印を返す
+ * 2. orientation が "right" なら右矢印を返す
+ * 3. それ以外（"up" / "down" / 未指定）は下矢印を返す
+ */
+function CalendarChevron({
+	className,
+	orientation,
+	...props
+}: React.ComponentProps<CustomComponents["Chevron"]>) {
+	// 1. 左矢印
+	if (orientation === "left") {
+		return <ChevronLeftIcon className={cn("size-4", className)} {...props} />;
+	}
+
+	// 2. 右矢印
+	if (orientation === "right") {
+		return <ChevronRightIcon className={cn("size-4", className)} {...props} />;
+	}
+
+	// 3. 下矢印
+	return <ChevronDownIcon className={cn("size-4", className)} {...props} />;
+}
+
+/**
+ * カレンダーの週番号セル
+ */
+function CalendarWeekNumber({
+	children,
+	...props
+}: React.ComponentProps<CustomComponents["WeekNumber"]>) {
+	return (
+		<td {...props}>
+			<div className="flex size-[--cell-size] items-center justify-center text-center">
+				{children}
+			</div>
+		</td>
 	);
 }
 

@@ -38,6 +38,53 @@ interface ViewsTrendChartProps {
 }
 
 /**
+ * 日付フォーマット関数
+ */
+function formatDate(dateStr: string) {
+	const date = new Date(dateStr);
+	return date.toLocaleDateString("ja-JP", {
+		month: "short",
+		day: "numeric",
+	});
+}
+
+/**
+ * 数値フォーマット関数
+ */
+function formatNumber(num: number) {
+	return new Intl.NumberFormat("ja-JP").format(num);
+}
+
+/**
+ * グラフのカスタムツールチップ
+ *
+ * @description
+ * ViewsTrendChart の描画関数内で定義するとレンダリングごとに別コンポーネント扱いになり
+ * 再マウントされるため、モジュールトップレベルで定義している。
+ */
+function ViewsTrendTooltip({
+	active,
+	payload,
+	label,
+}: {
+	active?: boolean;
+	payload?: Array<{ value: number }>;
+	label?: string;
+}) {
+	if (active && payload?.length && label) {
+		return (
+			<div className="bg-popover text-popover-foreground border rounded-lg shadow-lg p-3">
+				<p className="text-sm font-medium">{formatDate(label)}</p>
+				<p className="text-sm text-muted-foreground">
+					閲覧数: {formatNumber(payload[0].value)}
+				</p>
+			</div>
+		);
+	}
+	return null;
+}
+
+/**
  * 閲覧数推移を表示するグラフコンポーネント
  * 30日、90日、180日、360日の期間で切り替え可能
  */
@@ -80,24 +127,6 @@ export function ViewsTrendChart({
 
 		return () => observer.disconnect();
 	}, []);
-
-	/**
-	 * 日付フォーマット関数
-	 */
-	const formatDate = (dateStr: string) => {
-		const date = new Date(dateStr);
-		return date.toLocaleDateString("ja-JP", {
-			month: "short",
-			day: "numeric",
-		});
-	};
-
-	/**
-	 * 数値フォーマット関数
-	 */
-	const formatNumber = (num: number) => {
-		return new Intl.NumberFormat("ja-JP").format(num);
-	};
 
 	/**
 	 * ダークモード対応のグラフカラー取得
@@ -149,31 +178,6 @@ export function ViewsTrendChart({
 		</div>
 	);
 
-	/**
-	 * カスタムツールチップ
-	 */
-	const CustomTooltip = ({
-		active,
-		payload,
-		label,
-	}: {
-		active?: boolean;
-		payload?: Array<{ value: number }>;
-		label?: string;
-	}) => {
-		if (active && payload && payload.length && label) {
-			return (
-				<div className="bg-popover text-popover-foreground border rounded-lg shadow-lg p-3">
-					<p className="text-sm font-medium">{formatDate(label)}</p>
-					<p className="text-sm text-muted-foreground">
-						閲覧数: {formatNumber(payload[0].value)}
-					</p>
-				</div>
-			);
-		}
-		return null;
-	};
-
 	const content = (
 		<>
 			{isLoading ? (
@@ -221,7 +225,7 @@ export function ViewsTrendChart({
 									tickLine={false}
 									axisLine={false}
 								/>
-								<Tooltip content={<CustomTooltip />} />
+								<Tooltip content={<ViewsTrendTooltip />} />
 								<Bar
 									dataKey="views"
 									fill={getChartColors().barFill}

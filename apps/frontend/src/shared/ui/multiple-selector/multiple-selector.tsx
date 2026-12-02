@@ -288,7 +288,7 @@ const MultipleSelector = React.forwardRef<
 			void exec();
 		}, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus, onSearch]);
 
-		const CreatableItem = () => {
+		const renderCreatableItem = () => {
 			if (!creatable) return undefined;
 			if (
 				isOptionsExist(options, [{ value: inputLabel, label: inputLabel }]) ||
@@ -493,7 +493,7 @@ const MultipleSelector = React.forwardRef<
 							) : (
 								<>
 									{EmptyItem()}
-									{CreatableItem()}
+									{renderCreatableItem()}
 									{!selectFirstItem && (
 										<CommandItem value="-" className="hidden" />
 									)}
