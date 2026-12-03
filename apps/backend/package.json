@@ -37,7 +37,7 @@
 		"@saneatsu/i18n": "workspace:*",
 		"@saneatsu/schemas": "workspace:*",
 		"@t3-oss/env-core": "^0.13.11",
-		"drizzle-orm": "^0.45.2",
+		"drizzle-orm": "^0.45.4",
 		"hono": "^4.13.16",
 		"htmlparser2": "^12.0.0",
 		"zod": "^4.3.6"
