@@ -10,7 +10,7 @@ vi.mock("next-intl", () => ({
 	useTranslations: () => mockTranslations,
 }));
 
-vi.mock("@/app/api/article-chat/route", () => ({
+vi.mock("../../model/article-chat-limits", () => ({
 	MAX_MESSAGE_LENGTH: 500,
 }));
 

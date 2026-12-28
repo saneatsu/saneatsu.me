@@ -6,6 +6,7 @@ import {
 } from "@google/generative-ai";
 import { type NextRequest, NextResponse } from "next/server";
 import type { ArticleChatErrorCode } from "@/features/article-chat/model/article-chat-error-code";
+import { MAX_MESSAGE_LENGTH } from "@/features/article-chat/model/article-chat-limits";
 import type { LanguageCode } from "@/shared/model";
 
 import { fetchArticleContentForChat } from "./fetch-article-content-for-chat";
@@ -13,9 +14,6 @@ import {
 	type ArticleSummary,
 	fetchArticlesForChat,
 } from "./fetch-articles-for-chat";
-
-/** メッセージの最大文字数（フロントエンドのi18n翻訳パラメータとしても使用するためexport） */
-export const MAX_MESSAGE_LENGTH = 2_000;
 
 /** Function Callingのループ回数上限（無限ループ防止） */
 const MAX_FUNCTION_CALL_ROUNDS = 5;
