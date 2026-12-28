@@ -4,7 +4,13 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
+import { withStorybookMockEnv } from "./.storybook/mock-env";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// addon-vitest は .storybook/main.ts の `env` を適用しないので、ここで process.env を補う。
+// すでに設定されている値（CI の環境変数など）はそのまま使う。
+Object.assign(process.env, withStorybookMockEnv(process.env));
 
 /**
  * Storybook の stories をテストとして実行するための Vitest 設定
