@@ -21,8 +21,8 @@ pre-commit:
 
     # apps/frontendのStorybook テストを実行
     storybook-test:
-      run: cd apps/frontend && pnpm test-storybook:smart
-      # test-storybook:smartは既存サーバーがあれば使用、なければCI modeで起動
+      run: cd apps/frontend && pnpm test-storybook
+      # @storybook/addon-vitest が story をブラウザモードで直接実行するので、Storybook サーバーの起動は不要
 
 # pre-push フック設定
 pre-push:

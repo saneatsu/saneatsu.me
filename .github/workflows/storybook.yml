@@ -30,24 +30,14 @@ jobs:
       - name: Build workspace dependencies
         run: pnpm --filter @saneatsu/frontend^... build
 
-      # Playwrightをインストール（test-runnerが使用）
+      # Playwrightをインストール（@vitest/browser-playwright が Chromium で story を実行する）
       - name: Install Playwright
-        run: pnpm --filter @saneatsu/frontend exec playwright install --with-deps
+        run: pnpm --filter @saneatsu/frontend exec playwright install --with-deps chromium
 
-      # Storybookをビルドする前にキャッシュをクリーンアップ
-      - name: Clean build cache
-        run: |
-          rm -rf apps/frontend/storybook-static
-          rm -rf apps/frontend/node_modules/.cache
-          rm -rf apps/frontend/.next
-
-      # Storybookをビルド
+      # Storybook の静的ビルドが壊れていないことを確認する
       - name: Build Storybook
         run: pnpm --filter @saneatsu/frontend build-storybook
 
-      # Storybookの静的ファイルをサーブしてテストを実行
-      - name: Serve Storybook and run tests
-        run: |
-          npx http-server apps/frontend/storybook-static --port 6016 --silent &
-          npx wait-on http://127.0.0.1:6016
-          pnpm --filter @saneatsu/frontend test-storybook
+      # @storybook/addon-vitest で各 story の描画と play 関数を実行する
+      - name: Run Storybook tests
+        run: pnpm --filter @saneatsu/frontend test-storybook

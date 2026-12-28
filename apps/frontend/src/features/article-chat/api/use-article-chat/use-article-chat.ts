@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { MAX_MESSAGE_LENGTH } from "@/app/api/article-chat/route";
 import type { LanguageCode } from "@/shared/model";
 
 import {
@@ -13,6 +12,7 @@ import {
 } from "../../lib/track-article-chat-event";
 import type { ArticleChatErrorCode } from "../../model/article-chat-error-code";
 import { ARTICLE_CHAT_ERROR_CODES } from "../../model/article-chat-error-code";
+import { MAX_MESSAGE_LENGTH } from "../../model/article-chat-limits";
 import type { ChatMessage } from "../../model/chat-message";
 
 interface UseArticleChatOptions {
