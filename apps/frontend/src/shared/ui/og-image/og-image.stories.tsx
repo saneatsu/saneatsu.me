@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ArticleOgImageContentProps } from "./og-image-view";
 
 import { ArticleOgImageContent, SiteOgImageContent } from "./og-image-view";

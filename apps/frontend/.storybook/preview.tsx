@@ -1,14 +1,15 @@
 import jaMessages from "@saneatsu/i18n/src/locales/ja.json";
-import type { Preview } from "@storybook/nextjs";
+import type { Preview } from "@storybook/nextjs-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { initialize, mswLoader } from "msw-storybook-addon";
+import { mswLoader } from "msw-storybook-addon/csf3";
 import { NextIntlClientProvider } from "next-intl";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { sb } from "storybook/test";
 
 import "../src/app/globals.css";
 
-// MSWを初期化
-initialize();
+// サーバー専用の next-auth 本体はブラウザで動かないため、__mocks__ のスタブに差し替える
+sb.mock("../src/app/api/auth/[...nextauth]/auth.ts");
 
 // React Queryクライアントをstorybook用に設定
 const queryClient = new QueryClient({
@@ -41,8 +42,8 @@ const preview: Preview = {
 			</NuqsAdapter>
 		),
 	],
-	// MSWローダーを追加
-	loaders: [mswLoader],
+	// MSWローダーを追加（v3 からは initialize() が不要になり、ローダーの呼び出しで worker が起動する）
+	loaders: [mswLoader()],
 };
 
 export default preview;

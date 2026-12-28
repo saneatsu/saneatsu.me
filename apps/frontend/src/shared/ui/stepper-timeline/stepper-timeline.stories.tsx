@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { siNextdotjs, siReact, siTypescript } from "simple-icons";
 import { expect, fn, userEvent, within } from "storybook/test";
 

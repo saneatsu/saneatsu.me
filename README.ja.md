@@ -101,7 +101,7 @@ pnpm check
 pnpm vitest
 
 # Storybook テスト
-cd apps/frontend && pnpm test-storybook:smart
+cd apps/frontend && pnpm test-storybook
 
 # E2E テスト（Playwright）
 cd apps/frontend && pnpm e2e

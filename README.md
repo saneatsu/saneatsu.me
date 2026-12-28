@@ -101,7 +101,7 @@ pnpm check
 pnpm vitest
 
 # Storybook tests
-cd apps/frontend && pnpm test-storybook:smart
+cd apps/frontend && pnpm test-storybook
 
 # E2E tests (Playwright)
 cd apps/frontend && pnpm e2e

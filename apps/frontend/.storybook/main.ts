@@ -1,4 +1,4 @@
-import type { StorybookConfig } from "@storybook/nextjs";
+import type { StorybookConfig } from "@storybook/nextjs-vite";
 
 const config: StorybookConfig = {
 	stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
@@ -6,9 +6,10 @@ const config: StorybookConfig = {
 		"@storybook/addon-docs",
 		"@storybook/addon-onboarding",
 		"msw-storybook-addon",
+		"@storybook/addon-vitest",
 	],
 	framework: {
-		name: "@storybook/nextjs",
+		name: "@storybook/nextjs-vite",
 		options: {},
 	},
 	staticDirs: ["../public"],
