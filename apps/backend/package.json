@@ -30,7 +30,7 @@
 	},
 	"dependencies": {
 		"@google/generative-ai": "^0.24.1",
-		"@hono/node-server": "^2.1.9",
+		"@hono/node-server": "^2.1.11",
 		"@hono/zod-openapi": "^1.6.4",
 		"@hono/zod-validator": "^0.9.1",
 		"@saneatsu/db": "workspace:*",
@@ -38,16 +38,16 @@
 		"@saneatsu/schemas": "workspace:*",
 		"@t3-oss/env-core": "^0.13.11",
 		"drizzle-orm": "^0.45.4",
-		"hono": "^4.13.19",
+		"hono": "^4.13.26",
 		"htmlparser2": "^12.0.0",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@types/node": "^25.3.5",
-		"@vitest/coverage-v8": "^4.1.9",
+		"@types/node": "^25.9.13",
+		"@vitest/coverage-v8": "^4.1.12",
 		"dotenv": "^17.4.2",
-		"tsx": "^4.23.15",
+		"tsx": "^4.23.16",
 		"typescript": "^5.9.3",
-		"vitest": "^4.1.9"
+		"vitest": "^4.1.12"
 	}
 }
