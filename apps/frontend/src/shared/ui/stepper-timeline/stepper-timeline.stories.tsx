@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { siNextdotjs, siReact, siTypescript } from "simple-icons";
-import { within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 import { StepperTimeline } from "./stepper-timeline";
 
@@ -21,7 +21,6 @@ type Story = StoryObj<typeof meta>;
  * 複数のアイテムを持つデフォルトのタイムライン
  *
  * 3つのタイムラインアイテムを表示。
- * stepperizeを使用して管理されている。
  * 新しい順（最新が上）で表示される。
  */
 export const デフォルト: Story = {
@@ -97,7 +96,6 @@ export const デフォルト: Story = {
  * 1つだけのアイテムを持つタイムライン
  *
  * 単一のタイムラインアイテムを表示。
- * stepperizeで管理されるが、ステップが1つだけの場合。
  */
 export const 単一アイテム: Story = {
 	tags: ["code-only"],
@@ -154,5 +152,71 @@ export const 空: Story = {
 
 		// 空の場合の説明テキストが表示されていることを確認
 		await canvas.findByText("アイテムがありません");
+	},
+};
+
+/**
+ * 縦線とクリック操作
+ *
+ * 縦線はアイテム同士をつなぐものなので、最後のアイテムには付かない。
+ * onItemClick を渡すと各アイテムがボタンになり、クリックや Enter で通知される。
+ */
+export const 縦線とクリック: Story = {
+	tags: ["code-only"],
+	args: {
+		presentLabel: "現在",
+		onItemClick: fn(),
+		items: [
+			{
+				slug: "first",
+				period: { from: "2024-01", to: null },
+				companyName: "最初の会社",
+				description: [],
+				category: "project",
+			},
+			{
+				slug: "second",
+				period: { from: "2022-04", to: "2023-12" },
+				companyName: "次の会社",
+				description: [],
+				category: "project",
+			},
+		],
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		// Then: 縦線は 2 アイテムに対して 1 本だけ
+		await expect(canvasElement.querySelectorAll(".w-px")).toHaveLength(1);
+
+		// When: 2 つ目のアイテムをクリック
+		await userEvent.click(
+			canvas.getByRole("button", { name: "View details for 次の会社" })
+		);
+
+		// Then: クリックしたアイテムが渡される
+		await expect(args.onItemClick).toHaveBeenCalledWith(args.items[1]);
+
+		// When: 1 つ目のアイテムにフォーカスして Enter
+		canvas.getByRole("button", { name: "View details for 最初の会社" }).focus();
+		await userEvent.keyboard("{Enter}");
+
+		// Then: キーボードでも通知される
+		await expect(args.onItemClick).toHaveBeenLastCalledWith(args.items[0]);
+	},
+};
+
+/**
+ * 空配列のときはコンポーネント自体が何も描画しない
+ */
+export const 空配列では何も描画しない: Story = {
+	tags: ["code-only"],
+	args: {
+		presentLabel: "現在",
+		items: [],
+	},
+	play: async ({ canvasElement }) => {
+		// Then: 何も描画されない
+		await expect(canvasElement.textContent).toBe("");
 	},
 };
