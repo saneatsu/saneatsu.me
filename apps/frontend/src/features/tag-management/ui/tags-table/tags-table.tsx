@@ -2,16 +2,10 @@
 
 import type {
 	ColumnFiltersState,
+	ColumnVisibilityState,
 	SortingState,
-	VisibilityState,
 } from "@tanstack/react-table";
-import {
-	getCoreRowModel,
-	getFilteredRowModel,
-	getPaginationRowModel,
-	getSortedRowModel,
-	useReactTable,
-} from "@tanstack/react-table";
+import { useTable } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { parseAsInteger, parseAsString, parseAsStringEnum } from "nuqs";
@@ -19,7 +13,13 @@ import { useMemo, useState } from "react";
 
 import { useGetAllTags } from "@/entities/tag";
 import { usePersistentQueryStates } from "@/shared/lib";
-import { Button, DataTable, DataTableSkeleton, Input } from "@/shared/ui";
+import {
+	Button,
+	DataTable,
+	DataTableSkeleton,
+	dataTableFeatures,
+	Input,
+} from "@/shared/ui";
 
 import { columns } from "../../model/columns";
 
@@ -61,7 +61,8 @@ export function TagsTable() {
 	 * TanStack Table用のローカル状態
 	 * - テーブルの表示状態のみ（永続化不要）
 	 */
-	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+	const [columnVisibility, setColumnVisibility] =
+		useState<ColumnVisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
 	/**
@@ -131,15 +132,12 @@ export function TagsTable() {
 	/**
 	 * テーブルインスタンスを作成（クライアントサイドページネーション）
 	 */
-	const table = useReactTable({
+	const table = useTable({
+		features: dataTableFeatures,
 		data: tags,
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
-		getCoreRowModel: getCoreRowModel(),
-		getPaginationRowModel: getPaginationRowModel(),
-		getSortedRowModel: getSortedRowModel(),
-		getFilteredRowModel: getFilteredRowModel(),
 		onColumnVisibilityChange: setColumnVisibility,
 		onRowSelectionChange: setRowSelection,
 		onPaginationChange: (updater) => {

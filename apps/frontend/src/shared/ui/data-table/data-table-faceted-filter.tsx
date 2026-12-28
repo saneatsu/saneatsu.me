@@ -1,6 +1,6 @@
 "use client";
 
-import type { Column } from "@tanstack/react-table";
+import type { Column, RowData } from "@tanstack/react-table";
 import { Check, PlusCircle, XCircle } from "lucide-react";
 import type * as React from "react";
 import { useCallback, useState } from "react";
@@ -19,6 +19,7 @@ import {
 } from "../command/command";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { Separator } from "../separator/separator";
+import type { DataTableFeatures } from "./data-table-features";
 
 /**
  * フィルターオプションの定義
@@ -39,9 +40,10 @@ export interface DataTableFacetedFilterOption {
 /**
  * DataTableFacetedFilterのプロパティ
  */
-interface DataTableFacetedFilterProps<TData, TValue> {
+
+interface DataTableFacetedFilterProps<TData extends RowData, TValue> {
 	/** フィルター対象のカラム */
-	column?: Column<TData, TValue>;
+	column?: Column<DataTableFeatures, TData, TValue>;
 	/** フィルタータイトル */
 	title?: string;
 	/** フィルターオプションリスト */
@@ -76,7 +78,7 @@ interface DataTableFacetedFilterProps<TData, TValue> {
  * />
  * ```
  */
-export function DataTableFacetedFilter<TData, TValue>({
+export function DataTableFacetedFilter<TData extends RowData, TValue>({
 	column,
 	title,
 	options,

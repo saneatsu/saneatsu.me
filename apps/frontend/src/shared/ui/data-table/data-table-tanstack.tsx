@@ -1,6 +1,6 @@
 "use client";
 
-import type { Table as ReactTable } from "@tanstack/react-table";
+import type { ReactTable, RowData } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -20,6 +20,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "../table/table";
+import type { DataTableFeatures } from "./data-table-features";
 
 /**
  * DataTableコンポーネントのプロパティ
@@ -28,11 +29,11 @@ import {
  * @tanstack/react-tableを使用したデータテーブルコンポーネント。
  * Nitoプロジェクトのパターンに従った実装。
  */
-interface DataTableProps<TData> {
+interface DataTableProps<TData extends RowData> {
 	/**
 	 * React Tableのインスタンス
 	 */
-	table: ReactTable<TData>;
+	table: ReactTable<DataTableFeatures, TData>;
 	/**
 	 * 行クリック時のハンドラー
 	 */
@@ -67,17 +68,16 @@ interface DataTableProps<TData> {
  *
  * @example
  * ```tsx
- * const table = useReactTable({
+ * const table = useTable({
+ *   features: dataTableFeatures,
  *   data: articles,
  *   columns,
- *   getCoreRowModel: getCoreRowModel(),
- *   getPaginationRowModel: getPaginationRowModel(),
  * });
  *
  * <DataTable table={table} onRowClick={(article) => console.log(article)} />
  * ```
  */
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
 	table,
 	onRowClick,
 	emptyMessage = "データがありません",
@@ -144,8 +144,8 @@ export function DataTable<TData>({
 							// サーバーサイドページネーションの場合
 							if (pagination) {
 								if (pagination.total === 0) return "0 件";
-								const pageIndex = table.getState().pagination.pageIndex;
-								const pageSize = table.getState().pagination.pageSize;
+								const pageIndex = table.state.pagination.pageIndex;
+								const pageSize = table.state.pagination.pageSize;
 								const start = pageIndex * pageSize + 1;
 								const end = Math.min(
 									(pageIndex + 1) * pageSize,
@@ -159,8 +159,8 @@ export function DataTable<TData>({
 							}
 							// クライアントサイドページネーションの場合（従来通り）
 							if (table.getFilteredRowModel().rows.length === 0) return "0 件";
-							const pageIndex = table.getState().pagination.pageIndex;
-							const pageSize = table.getState().pagination.pageSize;
+							const pageIndex = table.state.pagination.pageIndex;
+							const pageSize = table.state.pagination.pageSize;
 							const start = pageIndex * pageSize + 1;
 							const end = Math.min(
 								(pageIndex + 1) * pageSize,
@@ -176,15 +176,13 @@ export function DataTable<TData>({
 					<div className="flex items-center space-x-2">
 						<span className="text-sm">表示件数:</span>
 						<Select
-							value={`${table.getState().pagination.pageSize}`}
+							value={`${table.state.pagination.pageSize}`}
 							onValueChange={(value) => {
 								table.setPageSize(Number(value));
 							}}
 						>
 							<SelectTrigger className="h-8 w-[70px]">
-								<SelectValue
-									placeholder={table.getState().pagination.pageSize}
-								/>
+								<SelectValue placeholder={table.state.pagination.pageSize} />
 							</SelectTrigger>
 							<SelectContent side="top">
 								{[10, 20, 50, 100].map((pageSize) => (
@@ -207,7 +205,7 @@ export function DataTable<TData>({
 						前へ
 					</Button>
 					<div className="text-sm font-medium">
-						ページ {table.getState().pagination.pageIndex + 1} /{" "}
+						ページ {table.state.pagination.pageIndex + 1} /{" "}
 						{pagination?.totalPages ?? table.getPageCount()}
 					</div>
 					<Button

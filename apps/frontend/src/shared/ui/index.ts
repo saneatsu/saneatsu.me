@@ -126,6 +126,11 @@ export {
 	DataTableFacetedFilter,
 	type DataTableFacetedFilterOption,
 } from "./data-table/data-table-faceted-filter";
+export {
+	type DataTableFeatures,
+	type DataTableMeta,
+	dataTableFeatures,
+} from "./data-table/data-table-features";
 export { DataTableSkeleton } from "./data-table/data-table-skeleton";
 export { DataTable } from "./data-table/data-table-tanstack";
 export type {

@@ -11,7 +11,7 @@ import { useLocale } from "next-intl";
 import type { GalleryImage } from "@/entities/gallery";
 import { formatRelativeDate, getImageUrl } from "@/shared/lib";
 import { GALLERY_IMAGE_STATUS_CONFIG } from "@/shared/model";
-import { Badge, Button } from "@/shared/ui";
+import { Badge, Button, type DataTableFeatures } from "@/shared/ui";
 
 import { GalleryActions } from "../ui/gallery-actions/gallery-actions";
 
@@ -66,7 +66,7 @@ function DateCell({ dateString }: { dateString: string | null }) {
  * - 更新日時: 更新日時
  * - アクション: 編集・削除ボタン
  */
-export const columns: ColumnDef<GalleryImage>[] = [
+export const columns: ColumnDef<DataTableFeatures, GalleryImage>[] = [
 	{
 		id: "image",
 		header: "画像",
@@ -190,7 +190,7 @@ export const columns: ColumnDef<GalleryImage>[] = [
 		id: "actions",
 		header: "アクション",
 		cell: ({ row, table }) => {
-			const meta = table.options.meta as { onAction?: () => void };
+			const meta = table.options.meta;
 			return (
 				<GalleryActions
 					image={row.original}
