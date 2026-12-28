@@ -81,6 +81,8 @@ const { mockSample } = vi.hoisted(() => ({
 - Story のプロパティは `name`, `tags`, `args`, `parameters`, `render`, `play` の順で記述する
 - `meta` では `parameters.viewport.defaultViewport` を明示的に `"reset"` にする（モバイル表示などを確認したい Story でだけ上書きする）
 - `apps/frontend/.storybook/preview.tsx` で `NextIntlClientProvider` を指定しているので、Story 側では改めて書かない
+- 型は `@storybook/nextjs-vite` から import する（framework は Vite ベース）
+- story はブラウザで動くので、サーバー専用のモジュール（`next/server` や next-auth 本体に依存するもの）をクライアントのコードから import しない。避けられないものは `preview.tsx` の `sb.mock` で `__mocks__` のスタブに差し替える
 
 ### タグ
 
@@ -105,11 +107,11 @@ pnpm --filter @saneatsu/frontend exec vitest run src/path/to/file.test.tsx
 # カバレッジ
 pnpm --filter @saneatsu/frontend test:coverage
 
-# Storybook のテスト（Storybook を起動してから test-runner を実行）
-pnpm --filter @saneatsu/frontend test-storybook:ci
+# Storybook のテスト（@storybook/addon-vitest が Chromium で story を実行する。Storybook の起動は不要）
+pnpm --filter @saneatsu/frontend test-storybook
 
-# 起動済みの Storybook（ポート 6016）に対して特定のファイルだけ実行
-cd apps/frontend && pnpm exec test-storybook --url http://127.0.0.1:6016 src/shared/ui/datetime-picker
+# 特定のファイルだけ実行
+cd apps/frontend && pnpm test-storybook src/shared/ui/datetime-picker
 
 # E2E
 pnpm --filter @saneatsu/frontend e2e

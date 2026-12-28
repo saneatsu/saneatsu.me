@@ -24,7 +24,7 @@
 | インフラ | Cloudflare Workers（Next.js は OpenNext でデプロイ） |
 | 画像配信 | Cloudflare Images。すべてのバリアント（small/medium/large/xlarge）は `fit=scale-down`（小さい画像を引き伸ばさないため。詳細は `docs/cloudflare-images.md`） |
 | ドキュメント | Docusaurus（`apps/docs`） |
-| テスト | Vitest, Storybook（test-runner）, Playwright |
+| テスト | Vitest, Storybook（@storybook/addon-vitest）, Playwright |
 | Linter/Formatter | Biome |
 
 ## 期待する回答
