@@ -57,7 +57,9 @@ export const uploadThumbnailRoute = createRoute({
 			content: {
 				"multipart/form-data": {
 					schema: z.object({
-						file: z.any().openapi({
+						// 未指定のときもハンドラまで通し、行動を促すエラーメッセージ（INVALID_REQUEST）を返させるため optional にする。
+						// zod 4.6 からオブジェクト内の z.any() が必須扱いになり、スキーマ検証で生の ZodError が返ってしまうため。
+						file: z.any().optional().openapi({
 							type: "string",
 							format: "binary",
 							description:

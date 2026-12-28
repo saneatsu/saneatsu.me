@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { Env } from "@/env";
 import { mockEnv } from "@/lib/test-helpers/mock-env";
 
+import { galleryRoute } from "../../index";
 import { uploadGalleryImageHandler } from "./upload-gallery-image";
 
 // モック関数の定義
@@ -265,6 +266,28 @@ describe("Unit Test", () => {
 
 			const json = (await res.json()) as any;
 			expect(json.error.code).toBe("INVALID_LONGITUDE");
+		});
+	});
+
+	describe("POST / via the OpenAPI route", () => {
+		test("Should return the handler's INVALID_REQUEST error when file is missing", async () => {
+			// Given: a multipart body without the file field
+			const formData = new FormData();
+			formData.append("titleJa", "テストタイトル");
+
+			// When: the request goes through the OpenAPI route (schema validation included)
+			const res = await galleryRoute.fetch(
+				new Request("http://localhost/", { method: "POST", body: formData }),
+				mockEnv
+			);
+
+			// Then: the schema lets it through and the handler returns an actionable message
+			expect(res.status).toBe(400);
+			const json = (await res.json()) as {
+				error: { code: string; message: string };
+			};
+			expect(json.error.code).toBe("INVALID_REQUEST");
+			expect(mockUploadImage).not.toHaveBeenCalled();
 		});
 	});
 });
