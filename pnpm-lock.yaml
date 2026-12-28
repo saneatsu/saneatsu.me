@@ -165,8 +165,8 @@ importers:
         specifier: ^0.24.1
         version: 0.24.1
       '@hookform/resolvers':
-        specifier: ^7.0.16
-        version: 7.0.16(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(joi@18.3.2)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+        specifier: ^7.0.18
+        version: 7.0.18(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(joi@18.3.2)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@libsql/client':
         specifier: ^0.18.0
         version: 0.18.0
@@ -2778,8 +2778,8 @@ packages:
       hono: '>=4.11.2'
       zod: ^3.25.0 || ^4.0.0
 
-  '@hookform/resolvers@7.0.16':
-    resolution: {integrity: sha512-rOrbtPuzfl1M8n90FDYN5fjdSJMHnOPYK8HOcH3Jd9M0Ao5RYUEWCcDS1DghFSJ0LJ7HDrz+3a/e9jALFkGIPQ==}
+  '@hookform/resolvers@7.0.18':
+    resolution: {integrity: sha512-MdPh/jq3m6FYPIrjm74HVgx05/y92Tm7tLvlNRs69v0Kpv8ZuWs4ACOcC02fUA7BjnPuMhuaAx9Pg4vDu/lK7g==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -14671,7 +14671,7 @@ snapshots:
       hono: 5.0.2
       zod: 4.6.7
 
-  '@hookform/resolvers@7.0.16(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(joi@18.3.2)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@7.0.18(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(joi@18.3.2)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.93.0(@types/react@19.3.3)(react@19.3.1)

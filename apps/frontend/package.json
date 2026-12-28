@@ -28,7 +28,7 @@
 	"dependencies": {
 		"@auth/core": "^0.41.3",
 		"@google/generative-ai": "^0.24.1",
-		"@hookform/resolvers": "^7.0.16",
+		"@hookform/resolvers": "^7.0.18",
 		"@libsql/client": "^0.18.0",
 		"@opennextjs/cloudflare": "1.21.0",
 		"@radix-ui/react-alert-dialog": "^1.2.4",
