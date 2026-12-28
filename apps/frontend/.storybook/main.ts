@@ -1,5 +1,7 @@
 import type { StorybookConfig } from "@storybook/nextjs-vite";
 
+import { withStorybookMockEnv } from "./mock-env";
+
 const config: StorybookConfig = {
 	stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
 	addons: [
@@ -13,17 +15,7 @@ const config: StorybookConfig = {
 		options: {},
 	},
 	staticDirs: ["../public"],
-	env: (config) => ({
-		...config,
-		// Storybook環境用の環境変数をモック
-		// これにより、@t3-oss/env-nextjsの環境変数検証が成功する
-		NEXT_PUBLIC_API_URL:
-			process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080",
-		NEXT_PUBLIC_CLOUDFLARE_ACCOUNT_HASH:
-			process.env.NEXT_PUBLIC_CLOUDFLARE_ACCOUNT_HASH ||
-			"mock-hash-for-storybook",
-		NEXT_PUBLIC_MAPBOX_TOKEN:
-			process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "mock-mapbox-token-for-storybook",
-	}),
+	// @t3-oss/env-nextjs の検証を通すため、未設定の公開環境変数をダミー値で補う
+	env: (config) => withStorybookMockEnv(config ?? {}),
 };
 export default config;
