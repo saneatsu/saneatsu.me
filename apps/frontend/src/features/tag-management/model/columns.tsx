@@ -5,7 +5,7 @@ import { ArrowUpDown } from "lucide-react";
 import Link from "next/link";
 
 import type { Tag } from "@/shared/model";
-import { Button } from "@/shared/ui";
+import { Button, type DataTableFeatures } from "@/shared/ui";
 
 import { TagActions } from "../ui/tag-actions/tag-actions";
 
@@ -42,7 +42,7 @@ function formatDate(dateString: string): string {
  * - 作成日: 作成日時
  * - 更新日: 更新日時
  */
-export const columns: ColumnDef<Tag>[] = [
+export const columns: ColumnDef<DataTableFeatures, Tag>[] = [
 	{
 		id: "name",
 		accessorFn: (row) => row.translations.ja,

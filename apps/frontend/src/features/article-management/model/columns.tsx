@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { formatRelativeDate, getArticleEmoji, getImageUrl } from "@/shared/lib";
 import { ARTICLE_STATUS_CONFIG, type Article } from "@/shared/model";
-import { Badge, Button } from "@/shared/ui";
+import { Badge, Button, type DataTableFeatures } from "@/shared/ui";
 
 import { ArticleActions } from "../ui/article-actions/article-actions";
 
@@ -93,7 +93,7 @@ function DateCell({ dateString }: { dateString: string | null }) {
  * - 最終更新日: 更新日時
  * - アクション: 編集・削除ボタン
  */
-export const columns: ColumnDef<Article>[] = [
+export const columns: ColumnDef<DataTableFeatures, Article>[] = [
 	{
 		id: "image",
 		header: "画像",
@@ -269,7 +269,7 @@ export const columns: ColumnDef<Article>[] = [
 		header: "アクション",
 		cell: ({ row, table }) => {
 			const article = row.original;
-			const meta = table.options.meta as { onAction?: () => void };
+			const meta = table.options.meta;
 			return (
 				<div className="w-[120px]">
 					<ArticleActions

@@ -2,15 +2,10 @@
 
 import type {
 	ColumnFiltersState,
+	ColumnVisibilityState,
 	SortingState,
-	VisibilityState,
 } from "@tanstack/react-table";
-import {
-	getCoreRowModel,
-	getFilteredRowModel,
-	getSortedRowModel,
-	useReactTable,
-} from "@tanstack/react-table";
+import { useTable } from "@tanstack/react-table";
 import {
 	createParser,
 	parseAsInteger,
@@ -25,6 +20,7 @@ import {
 	DataTable,
 	DataTableFacetedFilter,
 	DataTableSkeleton,
+	dataTableFeatures,
 	Input,
 } from "@/shared/ui";
 
@@ -108,7 +104,8 @@ export function GalleryTable({ onRefresh }: GalleryTableProps) {
 	 * TanStack Table用のローカル状態
 	 * - テーブルの表示状態のみ（永続化不要）
 	 */
-	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+	const [columnVisibility, setColumnVisibility] =
+		useState<ColumnVisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
 	/**
@@ -201,14 +198,12 @@ export function GalleryTable({ onRefresh }: GalleryTableProps) {
 	/**
 	 * テーブルインスタンスを作成（サーバーサイドページネーション対応）
 	 */
-	const table = useReactTable({
+	const table = useTable({
+		features: dataTableFeatures,
 		data: images,
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
-		getCoreRowModel: getCoreRowModel(),
-		getSortedRowModel: getSortedRowModel(),
-		getFilteredRowModel: getFilteredRowModel(),
 		onColumnVisibilityChange: setColumnVisibility,
 		onRowSelectionChange: setRowSelection,
 		// サーバーサイドページネーション設定
