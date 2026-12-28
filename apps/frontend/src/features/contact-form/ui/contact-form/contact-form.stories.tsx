@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ContactForm } from "./contact-form";
 
@@ -114,6 +114,13 @@ export const SubmitSuccess: Story = {
 			name: "お仕事のご依頼・ご相談",
 		});
 		await user.click(option);
+
+		// Radix Select は閉じるアニメーションが終わるまで body に pointer-events: none を残すため、
+		// 閉じ切るのを待ってから次の入力に進む（実ユーザーはこの間に操作できない）
+		await waitFor(() => {
+			expect(within(document.body).queryByRole("listbox")).toBeNull();
+			expect(document.body.style.pointerEvents).not.toBe("none");
+		});
 
 		await user.type(
 			canvas.getByLabelText(/メッセージ/),
